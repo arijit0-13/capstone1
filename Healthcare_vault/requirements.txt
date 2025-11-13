@@ -1,39 +1,13 @@
-# Core LangChain + dependencies
+fastapi
+uvicorn
+streamlit
+faiss-cpu
+rank-bm25
+nltk
+pypdf
+
 langchain>=0.2.0
-langchain-community>=0.2.0
 langchain-core>=0.2.0
-
-# Embeddings and vector store
-faiss-cpu>=1.8.0
-sentence-transformers>=2.2.2
-huggingface-hub>=0.23.0
-
-# PDF handling
-pypdf>=4.0.0
-
-# Tokenization (BM25 + text processing)
-nltk>=3.8.1
-rank-bm25>=0.2.2
-
-# Backend API
-fastapi>=0.110.0
-uvicorn[standard]>=0.29.0
-
-# Frontend UI
-streamlit>=1.36.0
-requests>=2.31.0
-
-# Extras
-watchdog>=4.0.0
-redis>=5.0.0
-
-# (Optional) OpenAI / Chat models
-openai>=1.12.0
-
-# Utilities
-tqdm>=4.66.0
-python-dotenv>=1.0.1
-
-# For local testing / notebooks
-ipykernel>=6.29.0
-jupyter>=1.0.0
+langchain-community>=0.2.0
+langchain-text-splitters>=0.2.0
+langchain-ollama==0.1.3

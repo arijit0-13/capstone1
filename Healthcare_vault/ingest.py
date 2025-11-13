@@ -1,45 +1,32 @@
-"""
-ingest.py
----------
-Ingest HIPAA PDF files → split → embed (Ollama) → store in FAISS.
-"""
-
 import os
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_ollama import OllamaEmbeddings
 
-INDEX_DIR = "health_index"
-DATA_DIR = "data"
+INDEX_DIR = "./health_faiss_index"
+PDF_DIR = "./pdfs"
 
-def ingest_pdf(file_path: str):
-    """Load and embed a PDF into FAISS index."""
-    print(f"📄 Ingesting {file_path} ...")
+def ingest_pdf():
+    """Load PDFs, split, embed, and store FAISS index once."""
+    os.makedirs(PDF_DIR, exist_ok=True)
 
-    loader = PyPDFLoader(file_path)
-    docs = loader.load()
+    pdf_files = [f for f in os.listdir(PDF_DIR) if f.endswith(".pdf")]
+    if not pdf_files:
+        raise ValueError("❌ No PDF files found in ./pdfs folder.")
+
+    all_docs = []
+    for file in pdf_files:
+        loader = PyPDFLoader(os.path.join(PDF_DIR, file))
+        all_docs.extend(loader.load())
 
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-    chunks = splitter.split_documents(docs)
+    chunks = splitter.split_documents(all_docs)
 
-    # Local Ollama embeddings
-    embedding = OllamaEmbeddings(model="nomic-embed-text")
+    print(f"📄 Total chunks created: {len(chunks)}")
 
-    # Create or update FAISS index
-    if os.path.exists(INDEX_DIR):
-        print("🔁 Merging with existing FAISS index...")
-        vectordb = FAISS.load_local(INDEX_DIR, embedding, allow_dangerous_deserialization=True)
-        vectordb.add_documents(chunks)
-        vectordb.save_local(INDEX_DIR)
-    else:
-        vectordb = FAISS.from_documents(chunks, embedding)
-        vectordb.save_local(INDEX_DIR)
+    embedding = OllamaEmbeddings(model="mistral")
 
-    print(f"✅ PDF processed and stored in {INDEX_DIR}")
-
-if __name__ == "__main__":
-    os.makedirs(DATA_DIR, exist_ok=True)
-    for f in os.listdir(DATA_DIR):
-        if f.lower().endswith(".pdf"):
-            ingest_pdf(os.path.join(DATA_DIR, f))
+    vectordb = FAISS.from_documents(chunks, embedding)
+    vectordb.save_local(INDEX_DIR)
+    print(f"✅ Saved FAISS index at {INDEX_DIR}")

@@ -2,6 +2,7 @@
 from langchain_community.vectorstores import FAISS
 from typing import List, Tuple
 import json
+from bm25_retriever import BM25Retriever
 
 class EnsembleRetriever:
     def __init__(self, faiss_index: FAISS, bm25_retriever:'BM25Retriever', w_faiss=0.7, w_bm25=0.3):
